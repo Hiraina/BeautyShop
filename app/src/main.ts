@@ -1,7 +1,7 @@
 import { createApp } from 'vue';
 import { IonicVue } from '@ionic/vue';
 import App from './App.vue';
-import router from './router/index.js';
+import router from './router';
 
 
 /* CSS indispensable au fonctionnement des composants Ionic */
@@ -20,6 +20,7 @@ import '@ionic/vue/css/palettes/dark.system.css';
 
 /* Couleurs de l'application */
 import './theme/variables.css';
+import './theme/auth.css';
 
 const app = createApp(App)
   .use(IonicVue)   // active Ionic dans Vue
