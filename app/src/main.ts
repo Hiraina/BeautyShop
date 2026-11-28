@@ -19,8 +19,7 @@ import '@ionic/vue/css/display.css';
 import '@ionic/vue/css/palettes/dark.system.css';
 
 /* Couleurs de l'application */
-import './theme/variables.css';
-import './theme/auth.css';
+import './theme/app.css';
 
 const app = createApp(App)
   .use(IonicVue)   // active Ionic dans Vue

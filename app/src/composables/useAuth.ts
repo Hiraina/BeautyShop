@@ -31,6 +31,15 @@ async function connecter(u: Utilisateur, t: string): Promise<void> {
   jeton.value = t;
 }
 
+async function mettreAJourProfil(misesAJour: Partial<Utilisateur>): Promise<void> {
+  if (!utilisateur.value) {
+    throw new Error('Utilisateur non connecté.');
+  }
+  const nouveau: Utilisateur = { ...utilisateur.value, ...misesAJour };
+  utilisateur.value = nouveau;
+  await sauvegarderSession(nouveau, jeton.value!);
+}
+
 function deconnecter(): void {
   utilisateur.value = null;
   jeton.value = null;
@@ -55,6 +64,7 @@ export function useAuth() {
     erreur,
     initialiserAuth,
     connecter,
+    mettreAJourProfil,
     deconnecter,
     definirErreur,
     effacerErreur,
