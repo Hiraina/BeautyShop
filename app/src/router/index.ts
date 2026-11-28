@@ -13,6 +13,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/panier', name: 'panier', component: () => import('@/views/Panier.vue') },
   { path: '/commande', name: 'commande', component: () => import('@/views/Commande.vue') },
   { path: '/mes-commandes', name: 'mes-commandes', component: () => import('@/views/MesCommandes.vue') },
+  { path: '/mes-commandes/:id', name: 'mes-commandes-detail', component: () => import('@/views/CommandeDetail.vue') },
   { path: '/profil', name: 'profil', component: () => import('@/views/Profil.vue') },
   { path: '/admin', name: 'admin', component: () => import('@/views/Admin.vue') },
 ];

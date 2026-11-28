@@ -12,11 +12,35 @@
       <div class="profile-header">
         <div class="avatar" :style="{ backgroundImage: 'url(' + avatar + ')' }">{{ initial }}</div>
         <div class="profile-info">
-          <h2>{{ name }}</h2>
+          <h2>{{ editMode ? nomModif : name }}</h2>
           <p>{{ email }}</p>
         </div>
-        <ion-button fill="clear" color="primary" :router-link="{ name: 'connexion' }" class="edit-btn">Modifier</ion-button>
+        <ion-button
+          v-if="!editMode"
+          fill="clear"
+          color="primary"
+          @click="activerEdition"
+          class="edit-btn"
+        >Modifier</ion-button>
       </div>
+
+      <div v-if="editMode" class="edit-form">
+        <ion-item lines="none">
+          <ion-input
+            slot="start"
+            v-model="nomModif"
+            placeholder="Nom"
+            type="text"
+            autocapitalize="words"
+          ></ion-input>
+        </ion-item>
+        <div class="edit-actions">
+          <ion-button fill="outline" @click="annulerEdition" class="cancel-btn">Annuler</ion-button>
+          <ion-button expand="block" @click="sauvegarderProfil" :disabled="chargement" class="save-btn">Enregistrer</ion-button>
+        </div>
+        <p v-if="erreurProfil" class="erreur">{{ erreurProfil }}</p>
+      </div>
+
       <ion-list lines="full" class="settings-list">
         <ion-item button :router-link="{ name: 'mes-commandes' }" class="setting-item">
           <ion-icon slot="start" :icon="documentOutline" color="primary"></ion-icon>
@@ -45,10 +69,10 @@
 import { computed, ref } from 'vue';
 import { useAuth } from '@/composables/useAuth';
 import { useRouter } from 'vue-router';
-import { IonIcon, IonToggle, IonItem, IonLabel, IonList } from '@ionic/vue';
+import { IonIcon, IonToggle, IonItem, IonLabel, IonList, IonInput } from '@ionic/vue';
 import { documentOutline, notificationsOutline, chevronForward, logOutOutline } from 'ionicons/icons';
 
-const { donneesUtilisateur, deconnecter: deconnecterAuth } = useAuth();
+const { donneesUtilisateur, deconnecter: deconnecterAuth, mettreAJourProfil } = useAuth();
 const router = useRouter();
 
 const name = computed(() => donneesUtilisateur.value?.nom || 'Cliente');
@@ -56,6 +80,40 @@ const email = computed(() => donneesUtilisateur.value?.email || '');
 const avatar = computed(() => 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80');
 const initial = computed(() => name.value.charAt(0).toUpperCase());
 const notifications = ref(true);
+
+const editMode = ref(false);
+const nomModif = ref('');
+const chargement = ref(false);
+const erreurProfil = ref('');
+
+const activerEdition = () => {
+  nomModif.value = name.value;
+  erreurProfil.value = '';
+  editMode.value = true;
+};
+
+const annulerEdition = () => {
+  nomModif.value = name.value;
+  erreurProfil.value = '';
+  editMode.value = false;
+};
+
+const sauvegarderProfil = async () => {
+  erreurProfil.value = '';
+  if (!nomModif.value.trim()) {
+    erreurProfil.value = 'Le nom est obligatoire.';
+    return;
+  }
+  chargement.value = true;
+  try {
+    await mettreAJourProfil({ nom: nomModif.value.trim() });
+    editMode.value = false;
+  } catch {
+    erreurProfil.value = 'Impossible d\'enregistrer les modifications.';
+  } finally {
+    chargement.value = false;
+  }
+};
 
 const toggleNotifications = () => {
   notifications.value = !notifications.value;
@@ -66,69 +124,3 @@ const deconnecter = () => {
   router.push('/connexion');
 };
 </script>
-
-<style scoped>
-.profil-page {
-  background: var(--background);
-}
-.profile-header {
-  display: flex;
-  align-items: center;
-  padding: 20px 16px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-.avatar {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background-size: cover;
-  background-position: center;
-  background: var(--muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 1.5rem;
-  color: var(--primary);
-  margin-right: 14px;
-  flex-shrink: 0;
-  border: 1px solid var(--border);
-}
-.profile-info h2 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--text);
-  margin: 0 0 2px 0;
-}
-.profile-info p {
-  font-size: 0.85rem;
-  color: var(--text-light);
-  margin: 0;
-}
-.edit-btn {
-  margin-left: auto;
-  font-weight: 600;
-}
-.settings-list {
-  --background: var(--background);
-  margin-top: 16px;
-}
-.setting-item {
-  --background: var(--surface);
-  --border-radius: 14px;
-  margin: 0 16px 8px 16px !important;
-}
-.setting-item.danger {
-  color: var(--error);
-}
-.app-info {
-  text-align: center;
-  padding: 30px 16px;
-  color: var(--text-light);
-  font-size: 0.85rem;
-}
-.app-info p {
-  margin: 4px 0;
-}
-</style>
