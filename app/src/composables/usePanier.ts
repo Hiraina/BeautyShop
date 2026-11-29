@@ -21,36 +21,36 @@ async function sauvegarderPanier(): Promise<void> {
   await Preferences.set({ key: CLE_PANIER, value: JSON.stringify(articles.value) });
 }
 
-function ajouter(produit: Produit): void {
+async function ajouter(produit: Produit): Promise<void> {
   const existant = articles.value.find(a => a.id === produit.id);
   if (existant) {
     existant.quantite += 1;
   } else {
     articles.value.push({ ...produit, quantite: 1 });
   }
-  sauvegarderPanier();
+  await sauvegarderPanier();
 }
 
-function retirer(id: string): void {
+async function retirer(id: string): Promise<void> {
   articles.value = articles.value.filter(a => a.id !== id);
-  sauvegarderPanier();
+  await sauvegarderPanier();
 }
 
-function definirQuantite(id: string, quantite: number): void {
+async function definirQuantite(id: string, quantite: number): Promise<void> {
   const article = articles.value.find(a => a.id === id);
   if (article) {
     if (quantite <= 0) {
-      retirer(id);
+      await retirer(id);
     } else {
       article.quantite = quantite;
-      sauvegarderPanier();
+      await sauvegarderPanier();
     }
   }
 }
 
-function vider(): void {
+async function vider(): Promise<void> {
   articles.value = [];
-  sauvegarderPanier();
+  await sauvegarderPanier();
 }
 
 const nombreArticles = computed(() => articles.value.reduce((s, a) => s + a.quantite, 0));

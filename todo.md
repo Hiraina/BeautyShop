@@ -40,7 +40,7 @@
 - [x] Connexion / Déconnexion
 - [x] Consultation du profil utilisateur
 - [ ] Modification du profil utilisateur
-- [ ] Validation d'une commande
+- [x] Validation d'une commande
 - [ ] Enregistrement d'une commande dans Firebase
 - [ ] Consultation de l'historique des commandes
 - [ ] Consultation des détails d'une commande

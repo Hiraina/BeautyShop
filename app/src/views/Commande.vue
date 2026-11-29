@@ -78,7 +78,10 @@ import { usePanier } from '@/composables/usePanier';
 import { useCommandes } from '@/composables/useCommandes';
 import { useAuth } from '@/composables/useAuth';
 import type { Commande, ArticlePanier } from '@/types';
-import { IonItem, IonInput, IonButton } from '@ionic/vue';
+import {
+  IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent,
+  IonItem, IonInput, IonButton,
+} from '@ionic/vue';
 
 const { items, total, clear } = usePanier();
 const { ajouterCommande } = useCommandes();
@@ -117,7 +120,7 @@ const placeOrder = async () => {
     };
 
     ajouterCommande(commande);
-    clear();
+    await clear();
     success.value = true;
   } catch {
     // ignore

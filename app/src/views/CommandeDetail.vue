@@ -46,7 +46,10 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useCommandes } from '@/composables/useCommandes';
 import { onMounted } from 'vue';
-import { IonIcon, IonBadge, IonLabel } from '@ionic/vue';
+import {
+  IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent,
+  IonSpinner, IonBadge, IonIcon, IonLabel, IonList, IonItem,
+} from '@ionic/vue';
 import { locationOutline } from 'ionicons/icons';
 
 const route = useRoute();

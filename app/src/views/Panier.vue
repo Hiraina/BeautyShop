@@ -58,7 +58,10 @@
 import { computed } from 'vue';
 import { usePanier } from '@/composables/usePanier';
 import { useRouter } from 'vue-router';
-import { IonItem, IonButton } from '@ionic/vue';
+import {
+  IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonContent,
+  IonItem, IonButton,
+} from '@ionic/vue';
 
 const { items: articles, total, setQuantity: changeQtyFn, remove, count: cartCount } = usePanier();
 const router = useRouter();

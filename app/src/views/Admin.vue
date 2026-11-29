@@ -55,7 +55,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useProduits } from '@/composables/useProduits';
-import { IonCard, IonCardContent, IonGrid, IonRow, IonCol, IonList, IonItem, IonLabel, IonBadge } from '@ionic/vue';
+import {
+  IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonContent, IonButton,
+  IonCard, IonCardContent, IonGrid, IonRow, IonCol, IonList, IonItem, IonLabel, IonBadge,
+} from '@ionic/vue';
 
 const { produits } = useProduits();
 const productsCount = produits.value.length;

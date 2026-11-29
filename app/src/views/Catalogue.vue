@@ -54,8 +54,12 @@
 import { ref, computed } from 'vue';
 import { useProduits } from '@/composables/useProduits';
 import { usePanier } from '@/composables/usePanier';
-import { IonIcon, IonSearchbar, IonButton, IonItem } from '@ionic/vue';
+import {
+  IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent,
+  IonIcon, IonSearchbar, IonButton, IonItem,
+} from '@ionic/vue';
 import { cartOutline, add } from 'ionicons/icons';
+import type { Produit } from '@/types';
 
 const { produitsFiltres, categories, recherche, categorieSelectionnee, tri } = useProduits();
 const { add: addToCartFn, count: cartCount } = usePanier();
@@ -66,8 +70,8 @@ const onSearch = (e: CustomEvent<{ value?: string | null }>) => {
   recherche.value = e.detail.value ?? '';
 };
 
-const addToCart = (p: any) => {
-  addToCartFn(p);
+const addToCart = async (p: Produit) => {
+  await addToCartFn(p);
 };
 
 const openSort = () => {
