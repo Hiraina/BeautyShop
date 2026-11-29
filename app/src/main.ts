@@ -2,7 +2,7 @@ import { createApp } from 'vue';
 import { IonicVue } from '@ionic/vue';
 import App from './App.vue';
 import router from './router';
-
+import { usePanier } from './composables/usePanier';
 
 /* CSS indispensable au fonctionnement des composants Ionic */
 import '@ionic/vue/css/core.css';
@@ -25,7 +25,6 @@ const app = createApp(App)
   .use(IonicVue)   // active Ionic dans Vue
   .use(router);    // active la navigation
 
-
-Promise.all([router.isReady()]).then(() => {
+Promise.all([router.isReady(), usePanier().chargerPanier()]).then(() => {
   app.mount('#app');
 });

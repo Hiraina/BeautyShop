@@ -14,6 +14,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { onMounted } from 'vue';
+import { IonPage, IonSpinner } from '@ionic/vue';
 
 const router = useRouter();
 

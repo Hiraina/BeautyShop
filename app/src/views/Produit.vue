@@ -59,7 +59,10 @@ import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useProduits } from '@/composables/useProduits';
 import { usePanier } from '@/composables/usePanier';
-import { IonIcon, IonButton } from '@ionic/vue';
+import {
+  IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle,
+  IonContent, IonIcon, IonButton,
+} from '@ionic/vue';
 import { cartOutline, star, heart } from 'ionicons/icons';
 
 const route = useRoute();
@@ -71,16 +74,18 @@ const mainImg = ref(product.value?.image);
 const loading = ref(false);
 const cartItem = computed(() => items.value.find(i => i.id === product.value?.id));
 
-const increase = () => {
-  if (cartItem.value) setQuantity(cartItem.value.id, (cartItem.value.quantite || 1) + 1);
+const increase = async () => {
+  if (cartItem.value) await setQuantity(cartItem.value.id, (cartItem.value.quantite || 1) + 1);
 };
-const decrease = () => {
-  if (cartItem.value) setQuantity(cartItem.value.id, (cartItem.value.quantite || 1) - 1);
+const decrease = async () => {
+  if (cartItem.value) await setQuantity(cartItem.value.id, (cartItem.value.quantite || 1) - 1);
 };
 const addToCart = async () => {
   loading.value = true;
-  if (product.value) addToCartFn(product.value);
-  await new Promise(r => setTimeout(r, 400));
-  loading.value = false;
+  try {
+    if (product.value) await addToCartFn(product.value);
+  } finally {
+    loading.value = false;
+  }
 };
 </script>

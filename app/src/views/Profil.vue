@@ -69,7 +69,10 @@
 import { computed, ref } from 'vue';
 import { useAuth } from '@/composables/useAuth';
 import { useRouter } from 'vue-router';
-import { IonIcon, IonToggle, IonItem, IonLabel, IonList, IonInput } from '@ionic/vue';
+import {
+  IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonButton,
+  IonIcon, IonToggle, IonItem, IonLabel, IonList, IonInput,
+} from '@ionic/vue';
 import { documentOutline, notificationsOutline, chevronForward, logOutOutline } from 'ionicons/icons';
 
 const { donneesUtilisateur, deconnecter: deconnecterAuth, mettreAJourProfil } = useAuth();

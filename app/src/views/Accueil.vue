@@ -85,7 +85,10 @@ import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useProduits } from '@/composables/useProduits';
 import { usePanier } from '@/composables/usePanier';
-import { IonIcon, IonSearchbar, IonCard, IonCardContent, IonButton } from '@ionic/vue';
+import {
+  IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonContent,
+  IonIcon, IonSearchbar, IonCard, IonCardContent, IonButton,
+} from '@ionic/vue';
 import { cartOutline, personOutline, chevronForward } from 'ionicons/icons';
 
 const router = useRouter();

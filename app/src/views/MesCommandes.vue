@@ -36,7 +36,10 @@
 import { useCommandes } from '@/composables/useCommandes';
 import { useRouter } from 'vue-router';
 import { onMounted } from 'vue';
-import { IonAvatar, IonLabel, IonBadge } from '@ionic/vue';
+import {
+  IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent,
+  IonList, IonItem, IonAvatar, IonLabel, IonBadge, IonButton,
+} from '@ionic/vue';
 
 const router = useRouter();
 const { commandes, chargerCommandes } = useCommandes();
