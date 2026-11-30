@@ -43,7 +43,7 @@
 import { computed, ref } from 'vue';
 import { useAuth } from '@/composables/useAuth';
 import { useRouter } from 'vue-router';
-import { verifierCompteLocal } from '@/services/stockage';
+import { connecterFirebase } from '@/services/authFirebase';
 import {
   IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent,
   IonItem, IonInput, IonButton, IonIcon,
@@ -75,15 +75,14 @@ const gererSoumission = async () => {
 
   chargement.value = true;
   try {
-    const utilisateur = await verifierCompteLocal(email.value, motDePasse.value);
-    if (!utilisateur) {
-      erreur.value = 'Compte introuvable ou mot de passe incorrect. ';
-      return;
-    }
-    await connecter(utilisateur, 'demo-token-local');
+    const utilisateur = await connecterFirebase(email.value, motDePasse.value);
+    connecter(utilisateur);
     await router.push('/accueil');
-  } catch {
-    erreur.value = 'Impossible de vérifier le compte sur cet appareil.';
+  } catch (cause) {
+    const code = (cause as { code?: string }).code;
+    erreur.value = code === 'auth/invalid-credential' || code === 'auth/user-not-found' || code === 'auth/wrong-password'
+      ? 'Adresse e-mail ou mot de passe incorrect.'
+      : 'Impossible de se connecter à Firebase. Vérifiez votre connexion.';
   } finally {
     chargement.value = false;
   }

@@ -3,6 +3,7 @@ import { IonicVue } from '@ionic/vue';
 import App from './App.vue';
 import router from './router';
 import { usePanier } from './composables/usePanier';
+import { useProduits } from './composables/useProduits';
 
 /* CSS indispensable au fonctionnement des composants Ionic */
 import '@ionic/vue/css/core.css';
@@ -25,6 +26,8 @@ const app = createApp(App)
   .use(IonicVue)   // active Ionic dans Vue
   .use(router);    // active la navigation
 
-Promise.all([router.isReady(), usePanier().chargerPanier()]).then(() => {
+Promise.all([router.isReady(), usePanier().chargerPanier(), useProduits().chargerCatalogue()])
+  .catch(erreur => console.error('Chargement Firebase du catalogue impossible :', erreur))
+  .finally(() => {
   app.mount('#app');
 });

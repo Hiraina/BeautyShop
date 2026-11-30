@@ -1,48 +1,29 @@
 import { ref, computed } from 'vue';
-import { Preferences } from '@capacitor/preferences';
+import { addDoc, collection, getDocs, query, where } from 'firebase/firestore';
+import { db } from '@/services/firebase';
 import { useAuth } from '@/composables/useAuth';
 import type { Commande } from '@/types';
 
-const CLE_COMMANDES = 'beautyshop_commandes';
-
 const commandes = ref<Commande[]>([]);
 const { donneesUtilisateur } = useAuth();
-
-const commandesUtilisateur = computed(() =>
-  commandes.value.filter(c => c.utilisateurId === donneesUtilisateur.value?.uid),
-);
+const commandesUtilisateur = computed(() => commandes.value.filter(c => c.utilisateurId === donneesUtilisateur.value?.uid));
 
 async function chargerCommandes(): Promise<void> {
-  const { value } = await Preferences.get({ key: CLE_COMMANDES });
-  if (!value) {
-    commandes.value = [];
-    return;
-  }
-  try {
-    const donnees: unknown = JSON.parse(value);
-    commandes.value = Array.isArray(donnees)
-      ? donnees.filter((commande): commande is Commande =>
-          commande !== null
-          && typeof commande === 'object'
-          && typeof commande.id === 'string'
-          && typeof commande.utilisateurId === 'string',
-        )
-      : [];
-  } catch {
-    commandes.value = [];
-  }
-}
-
-async function sauvegarderCommandes(): Promise<void> {
-  await Preferences.set({ key: CLE_COMMANDES, value: JSON.stringify(commandes.value) });
+  const uid = donneesUtilisateur.value?.uid;
+  if (!uid) { commandes.value = []; return; }
+  const resultat = await getDocs(query(collection(db, 'commandes'), where('utilisateurId', '==', uid)));
+  commandes.value = resultat.docs
+    .map(document => ({ id: document.id, ...document.data() }) as Commande)
+    .sort((a, b) => b.dateCreation.localeCompare(a.dateCreation));
 }
 
 async function ajouterCommande(commande: Commande): Promise<void> {
   if (!donneesUtilisateur.value || commande.utilisateurId !== donneesUtilisateur.value.uid) {
-    throw new Error('La commande doit être liée à l’utilisateur connecté.');
+    throw new Error('La commande doit appartenir à l’utilisateur connecté.');
   }
-  commandes.value.unshift(commande);
-  await sauvegarderCommandes();
+  const { id: _id, ...donnees } = commande;
+  const reference = await addDoc(collection(db, 'commandes'), donnees);
+  commandes.value.unshift({ ...commande, id: reference.id });
 }
 
 function obtenirCommande(id: string): Commande | undefined {
@@ -50,11 +31,5 @@ function obtenirCommande(id: string): Commande | undefined {
 }
 
 export function useCommandes() {
-  return {
-    commandes,
-    commandesUtilisateur,
-    chargerCommandes,
-    ajouterCommande,
-    obtenirCommande,
-  };
+  return { commandes, commandesUtilisateur, chargerCommandes, ajouterCommande, obtenirCommande };
 }

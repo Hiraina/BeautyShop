@@ -18,7 +18,8 @@
       <div v-if="!product" class="empty">Chargement...</div>
       <div v-else class="content">
         <div class="gallery">
-          <div class="main-img" :style="{ backgroundImage: `url(${mainImg || product.image})` }">
+          <div class="main-img">
+            <img :src="mainImg || product.image" :alt="product.nom" class="main-product-image" />
             <span v-if="product.nouveau" class="pill new">Nouveau</span>
             <span v-if="product.note" class="rating-badge">{{ product.note }} <ion-icon :icon="star" slot="end" size="small"></ion-icon> <span class="reviews">({{ product.avis }})</span></span>
             <ion-button v-if="imagesProduit.length > 1" fill="clear" class="gallery-arrow previous" aria-label="Photo précédente" @click.stop="naviguerPhoto(-1)">
@@ -28,8 +29,18 @@
               <ion-icon :icon="chevronForward" slot="icon-only"></ion-icon>
             </ion-button>
           </div>
-          <div v-if="product.images?.length > 1" class="thumbs">
-            <div v-for="(img, i) in (product.images || [product.image])" :key="i" @click="mainImg = img" :class="{ active: mainImg === img }" class="thumb" :style="{ backgroundImage: `url(${img})` }"></div>
+          <div v-if="(product.images?.length ?? 0) > 1" class="thumbs">
+            <button
+              v-for="(img, i) in (product.images ?? [])"
+              :key="i"
+              type="button"
+              class="thumb"
+              :class="{ active: mainImg === img }"
+              :aria-label="`Afficher l’image ${i + 1} de ${product.nom}`"
+              @click="mainImg = img"
+            >
+              <img :src="img" :alt="`${product.nom} — image ${i + 1}`" class="thumb-image" />
+            </button>
           </div>
         </div>
         <div class="details">
@@ -133,14 +144,16 @@ const addToCart = async () => {
 
 <style scoped>
 .produit-page .gallery { display: flex; gap: 8px; padding: 16px; }
-.produit-page .main-img { position: relative; flex: 1; min-height: 280px; border-radius: 16px; background-position: center; background-size: cover; }
+.produit-page .main-img { position: relative; flex: 1; min-width: 0; min-height: 280px; overflow: hidden; border-radius: 16px; background: var(--muted); }
+.produit-page .main-product-image { display: block; width: 100%; height: 100%; min-height: 280px; object-fit: contain; }
 .produit-page .gallery-arrow { position: absolute; top: 50%; z-index: 1; width: 36px; height: 36px; margin: 0; transform: translateY(-50%); --background: rgb(255 255 255 / 88%); --color: var(--primary-dark); --border-radius: 50%; }
 .produit-page .gallery-arrow.previous { left: 8px; }
 .produit-page .gallery-arrow.next { right: 8px; }
 .produit-page .pill.new { position: absolute; top: 10px; left: 10px; padding: 4px 8px; border-radius: 20px; background: var(--primary); color: var(--ion-color-primary-contrast); }
 .produit-page .rating-badge { position: absolute; bottom: 10px; left: 10px; padding: 5px 8px; border-radius: 10px; background: var(--surface); }
-.produit-page .thumbs { display: grid; gap: 8px; }
-.produit-page .thumb { width: 56px; height: 56px; border-radius: 8px; background-position: center; background-size: cover; }
+.produit-page .thumbs { display: grid; align-content: start; gap: 8px; flex: 0 0 64px; }
+.produit-page .thumb { width: 56px; height: 56px; padding: 0; overflow: hidden; border: 2px solid transparent; border-radius: 8px; background: var(--muted); cursor: pointer; }
+.produit-page .thumb-image { display: block; width: 100%; height: 100%; object-fit: contain; }
 .produit-page .thumb.active { outline: 2px solid var(--primary); }
 .produit-page .details { padding: 0 16px 32px; }
 .produit-page .category, .produit-page .stock { color: var(--text-light); font-size: .82rem; }
