@@ -10,6 +10,7 @@
     </ion-header>
     <ion-content fullscreen class="commande-page">
       <form @submit.prevent="placeOrder" class="order-form" v-if="!success && panierEstVide === false">
+        <p v-if="erreurCommande" class="erreur-champ">{{ erreurCommande }}</p>
         <div class="section">
           <span class="section-title">Récapitulatif</span>
           <div class="order-items">
@@ -91,6 +92,7 @@ const panierEstVide = computed(() => items.value.length === 0);
 
 const loading = ref(false);
 const success = ref(false);
+const erreurCommande = ref('');
 const adresse = ref('');
 const card = ref('');
 const exp = ref('');
@@ -99,9 +101,16 @@ const cvc = ref('');
 const erreurs = ref({ adresse: '' });
 
 const placeOrder = async () => {
+  erreurCommande.value = '';
   erreurs.value = { adresse: '' };
   if (!adresse.value.trim()) {
     erreurs.value.adresse = 'L’adresse de livraison est obligatoire.';
+    return;
+  }
+
+  const utilisateurId = donneesUtilisateur.value?.uid;
+  if (!utilisateurId) {
+    erreurCommande.value = 'Connectez-vous pour enregistrer votre commande.';
     return;
   }
 
@@ -111,7 +120,7 @@ const placeOrder = async () => {
 
     const commande: Commande = {
       id: crypto.randomUUID(),
-      utilisateurId: donneesUtilisateur.value?.uid ?? 'inconnu',
+      utilisateurId,
       articles: items.value.map((a: ArticlePanier) => ({ ...a })),
       total: total.value,
       statut: 'en_attente',
@@ -119,13 +128,30 @@ const placeOrder = async () => {
       adresse: adresse.value.trim(),
     };
 
-    ajouterCommande(commande);
+    await ajouterCommande(commande);
     await clear();
     success.value = true;
   } catch {
-    // ignore
+    erreurCommande.value = 'La commande n’a pas pu être enregistrée. Réessayez.';
   } finally {
     loading.value = false;
   }
 };
 </script>
+
+<style scoped>
+.commande-page .order-form { max-width: 430px; margin: auto; padding: 16px; }
+.commande-page .section { margin-bottom: 20px; }
+.commande-page .section-title { display: block; margin-bottom: 10px; }
+.commande-page .order-items { display: grid; gap: 8px; }
+.commande-page .order-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.commande-page .oi-img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
+.commande-page .oi-info { flex: 1; }
+.commande-page .oi-name { display: block; color: var(--text); }
+.commande-page .oi-qty, .commande-page .erreur-champ { color: var(--text-light); font-size: .82rem; }
+.commande-page .order-total { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-weight: 700; }
+.commande-page .row2 { display: flex; gap: 8px; }
+.commande-page .row2 ion-item { flex: 1; }
+.commande-page .pay-btn { margin-top: 12px; }
+.commande-page .success { padding: 48px 20px; text-align: center; }
+</style>

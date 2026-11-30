@@ -10,7 +10,7 @@
     </ion-header>
     <ion-content fullscreen class="commandedetail-page">
       <div v-if="!commande" class="loading">
-        <ion-spinner name="crescent"></ion-spinner>
+        <p>Commande introuvable.</p>
       </div>
       <div v-else-if="commande" class="detail">
         <div class="order-header">
@@ -48,12 +48,12 @@ import { useCommandes } from '@/composables/useCommandes';
 import { onMounted } from 'vue';
 import {
   IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent,
-  IonSpinner, IonBadge, IonIcon, IonLabel, IonList, IonItem,
+  IonBadge, IonIcon, IonLabel, IonList, IonItem,
 } from '@ionic/vue';
 import { locationOutline } from 'ionicons/icons';
 
 const route = useRoute();
-const { commandes, chargerCommandes, obtenirCommande } = useCommandes();
+const { chargerCommandes, obtenirCommande } = useCommandes();
 
 const commande = computed(() => obtenirCommande(route.params.id as string));
 
@@ -86,3 +86,18 @@ onMounted(async () => {
   await chargerCommandes();
 });
 </script>
+
+<style scoped>
+.commandedetail-page .loading { display: grid; min-height: 50vh; place-items: center; }
+.commandedetail-page .detail { padding: 16px; }
+.commandedetail-page .order-header { display: flex; align-items: center; justify-content: space-between; }
+.commandedetail-page .order-id { font-weight: 700; }
+.commandedetail-page .order-date { margin: 8px 0 16px; color: var(--text-light); }
+.commandedetail-page .order-address { margin-bottom: 12px; padding: 12px; border-radius: 12px; background: var(--surface); }
+.commandedetail-page .detail-item { --border-radius: 12px; }
+.commandedetail-page .detail-img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
+.commandedetail-page .detail-info { flex: 1; padding: 0 10px; }
+.commandedetail-page .detail-name { margin: 0; font-size: .95rem; }
+.commandedetail-page .detail-qty { color: var(--text-light); font-size: .82rem; }
+.commandedetail-page .order-total { display: flex; justify-content: space-between; margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--surface); font-weight: 700; }
+</style>

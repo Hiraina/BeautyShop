@@ -11,44 +11,37 @@
     <ion-content fullscreen class="auth-page">
       <form @submit.prevent="gererSoumission" class="formulaire-auth">
         <div class="marque">
-          <div class="logo-marque">B</div>
+          <img src="/coton.png" class="logo-marque" alt="Logo BeautyShop" />
           <h1>Créer un compte</h1>
           <p>Rejoignez BeautyShop</p>
         </div>
-        <div class="champ">
-          <ion-item lines="none" :class="{ 'champ-invalide': soumis && erreurs.prenom }">
-            <ion-input v-model="prenom" placeholder="Prénom" type="text" autocapitalize="words"></ion-input>
-          </ion-item>
-          <p v-if="soumis && erreurs.prenom" class="message-erreur">{{ erreurs.prenom }}</p>
+
+        <div class="avatar-champ">
+          <label class="avatar-label" style="position:relative; display:inline-block;">
+            <img :src="avatarPreview" class="avatar-preview" alt="Photo de profil" />
+            <input type="file" accept="image/*" @change="choisirAvatar" class="avatar-input" style="display:none" />
+            <div style="position:absolute; bottom:2px; right:2px; width:28px; height:28px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; box-shadow:0 2px 6px rgba(0,0,0,0.2);">
+              <ion-icon name="create-outline" style="font-size:14px;"></ion-icon>
+            </div>
+          </label>
         </div>
-        <div class="champ">
-          <ion-item lines="none">
-            <ion-input v-model="nom" placeholder="Nom (facultatif)" type="text" autocapitalize="words"></ion-input>
-          </ion-item>
-        </div>
-        <div class="champ">
-          <ion-item lines="none" :class="{ 'champ-invalide': soumis && erreurs.email }">
-            <ion-input v-model="email" placeholder="E-mail" type="email" autocapitalize="none" autocomplete="email"></ion-input>
-          </ion-item>
-          <p v-if="soumis && erreurs.email" class="message-erreur">{{ erreurs.email }}</p>
-        </div>
-        <div class="champ">
-          <ion-item lines="none" :class="{ 'champ-invalide': soumis && erreurs.motDePasse }">
-            <ion-input v-model="motDePasse" placeholder="Mot de passe (8 caractères minimum)" :type="motDePasseVisible ? 'text' : 'password'" autocomplete="new-password"></ion-input>
-            <ion-button slot="end" type="button" fill="clear" class="password-toggle" :aria-label="motDePasseVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'" @click="motDePasseVisible = !motDePasseVisible">
-              <ion-icon slot="icon-only" :icon="motDePasseVisible ? eyeOffOutline : eyeOutline"></ion-icon>
-            </ion-button>
-          </ion-item>
-          <p v-if="soumis && erreurs.motDePasse" class="message-erreur">{{ erreurs.motDePasse }}</p>
-        </div>
+
+        <ion-item lines="none">
+          <ion-input v-model="nom" placeholder="Nom et prénom" type="text" autocapitalize="words" required></ion-input>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-input v-model="email" placeholder="E-mail" type="email" autocapitalize="none" required></ion-input>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-input v-model="motDePasse" placeholder="Mot de passe" type="password" required></ion-input>
+        </ion-item>
         <div class="form-note">
           <ion-checkbox slot="start" :checked="conditions" @ion-change="conditions = $event.detail.checked"></ion-checkbox>
           <span class="note-text">J'accepte les <a href="#" class="note-lien">conditions d'utilisation</a></span>
         </div>
-        <p v-if="soumis && erreurs.conditions" class="message-erreur erreur-conditions">{{ erreurs.conditions }}</p>
         <ion-button expand="block" type="submit" :disabled="chargement">Créer mon compte</ion-button>
         <p class="separateur"><span>ou</span></p>
-        <ion-button type="button" expand="block" fill="outline" @click="allerConnexion">Je possède déjà un compte</ion-button>
+        <ion-button expand="block" fill="outline" @click="allerConnexion">Je possède déjà un compte</ion-button>
       </form>
       <p v-if="erreur" class="erreur">{{ erreur }}</p>
     </ion-content>
@@ -56,55 +49,69 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { useAuth } from '@/composables/useAuth';
 import { useRouter } from 'vue-router';
 import { creerCompteLocal } from '@/services/stockage';
 import {
-  IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent,
-  IonItem, IonInput, IonButton, IonCheckbox, IonIcon,
+  IonPage,
+  IonHeader,
+  IonToolbar,
+  IonButtons,
+  IonBackButton,
+  IonTitle,
+  IonContent,
+  IonItem,
+  IonInput,
+  IonButton,
+  IonCheckbox,
+  IonIcon,
 } from '@ionic/vue';
-import { eyeOutline, eyeOffOutline } from 'ionicons/icons';
+
+const DEFAULT_AVATAR = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="%23e5e0da"/><circle cx="100" cy="70" r="30" fill="%23f7f5f2"/><ellipse cx="100" cy="140" rx="50" ry="40" fill="%23e5e0da"/></svg>';
 
 const { connecter } = useAuth();
 const router = useRouter();
 
-const prenom = ref('');
 const nom = ref('');
 const email = ref('');
 const motDePasse = ref('');
-const motDePasseVisible = ref(false);
 const conditions = ref(false);
 const chargement = ref(false);
 const erreur = ref('');
-const soumis = ref(false);
-const erreurs = computed(() => ({
-  prenom: prenom.value.trim() ? '' : 'Le prénom est obligatoire.',
-  email: !email.value.trim()
-    ? 'L’adresse e-mail est obligatoire.'
-    : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())
-      ? ''
-      : 'Saisissez une adresse e-mail valide.',
-  motDePasse: motDePasse.value.length < 8
-    ? 'Le mot de passe doit contenir au moins 8 caractères.'
-    : '',
-  conditions: conditions.value ? '' : 'Veuillez accepter les conditions d’utilisation.',
-}));
+const avatarPreview = ref<string>(DEFAULT_AVATAR);
+
+const choisirAvatar = (e: Event) => {
+  const input = e.target as HTMLInputElement;
+  if (!input.files || input.files.length === 0) return;
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = () => { avatarPreview.value = reader.result as string; };
+  reader.readAsDataURL(file);
+};
 
 const gererSoumission = async () => {
   erreur.value = '';
-  soumis.value = true;
-  if (Object.values(erreurs.value).some(Boolean)) return;
+  if (!nom.value.trim() || !email.value.trim() || !motDePasse.value) {
+    erreur.value = 'Veuillez remplir tous les champs.';
+    return;
+  }
+  if (!conditions.value) {
+    erreur.value = 'Veuillez accepter les conditions d’utilisation pour continuer.';
+    return;
+  }
 
   chargement.value = true;
   try {
-    const utilisateur = await creerCompteLocal(prenom.value, nom.value, email.value, motDePasse.value);
-    await connecter(utilisateur, 'demo-token-local');
+    await new Promise(r => setTimeout(r, 900));
+    const utilisateur = await creerCompteLocal(
+      nom.value.trim(), '', email.value.trim(), motDePasse.value,
+      avatarPreview.value === DEFAULT_AVATAR ? undefined : avatarPreview.value,
+    );
+    await connecter(utilisateur, 'demo-token');
     await router.push('/accueil');
-  } catch (e) {
-    erreur.value = e instanceof Error && e.message === 'EMAIL_DEJA_UTILISE'
-      ? 'Un compte existe déjà avec cette adresse e-mail.'
-      : 'Impossible de créer le compte sur cet appareil.';
+  } catch {
+    erreur.value = 'Impossible de créer le compte ou d’enregistrer la session.';
   } finally {
     chargement.value = false;
   }
