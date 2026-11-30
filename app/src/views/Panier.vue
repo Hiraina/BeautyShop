@@ -74,3 +74,19 @@ const checkout = () => {
   router.push('/commande');
 };
 </script>
+
+<style scoped>
+.cart-page .cart-list { display: grid; gap: 10px; padding: 12px 16px 0; }
+.cart-page .cart-item { --inner-padding-top: 10px; --inner-padding-bottom: 10px; }
+.cart-page .item-img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
+.cart-page .item-info { flex: 1; padding: 0 10px; }
+.cart-page .item-name { margin: 0 0 4px; font-size: .95rem; }
+.cart-page .item-cat, .cart-page .item-qty { color: var(--text-light); font-size: .8rem; }
+.cart-page .item-controls { display: flex; align-items: center; gap: 8px; }
+.cart-page .item-qty-display { min-width: 20px; text-align: center; }
+.cart-page .remove-btn { --color: var(--error); }
+.cart-page .summary { position: sticky; bottom: 0; padding: 14px 16px; border-top: 1px solid var(--border); background: var(--surface); }
+.cart-page .summary-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.cart-page .summary-row-total { margin: 10px 0; font-weight: 700; }
+.cart-page .summary-livraison { color: var(--success); }
+</style>

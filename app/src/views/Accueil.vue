@@ -8,9 +8,9 @@
             <ion-icon :icon="cartOutline" slot="icon-only"></ion-icon>
             <span v-if="cartCount > 0" class="cart-badge">{{ cartCount }}</span>
           </ion-button>
-          <ion-button fill="clear" :router-link="{ name: 'profil' }" class="profile-btn">
-            <ion-icon :icon="personOutline" slot="icon-only"></ion-icon>
-          </ion-button>
+        <ion-button fill="clear" :router-link="{ name: 'profil' }" class="profile-btn">
+          <img :src="avatarUrl" class="avatar-petit" alt="Photo de profil" slot="icon-only" />
+        </ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
@@ -83,17 +83,23 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAuth } from '@/composables/useAuth';
 import { useProduits } from '@/composables/useProduits';
 import { usePanier } from '@/composables/usePanier';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonContent,
   IonIcon, IonSearchbar, IonCard, IonCardContent, IonButton,
 } from '@ionic/vue';
-import { cartOutline, personOutline, chevronForward } from 'ionicons/icons';
+import { cartOutline, chevronForward } from 'ionicons/icons';
+
+const DEFAULT_AVATAR = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="%23e5e0da"/><circle cx="100" cy="70" r="30" fill="%23f7f5f2"/><ellipse cx="100" cy="140" rx="50" ry="40" fill="%23e5e0da"/></svg>';
 
 const router = useRouter();
+const { donneesUtilisateur } = useAuth();
 const { produits, categories, recherche, categorieSelectionnee, produitsFiltres } = useProduits();
 const { count: cartCount } = usePanier();
+
+const avatarUrl = computed(() => donneesUtilisateur.value?.avatar || DEFAULT_AVATAR);
 
 const featured = computed(() => produits.value.filter(p => p.nude).slice(0, 4));
 const selectedCat = ref<string | undefined>(undefined);

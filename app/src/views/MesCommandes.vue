@@ -9,14 +9,14 @@
       </ion-toolbar>
     </ion-header>
     <ion-content fullscreen class="mescommandes-page">
-      <div v-if="commandes.length === 0" class="empty">
+      <div v-if="commandesUtilisateur.length === 0" class="empty">
         <div class="empty-icon">📦</div>
         <h3>Aucune commande pour le moment</h3>
         <p>Votre historique d'achats apparaîtra ici.</p>
         <ion-button fill="clear" :router-link="{ name: 'catalogue' }" class="shop-btn">Aller au catalogue</ion-button>
       </div>
       <ion-list v-else class="orders-list">
-        <ion-item v-for="o in commandes" :key="o.id" lines="full" @click="voirDetails(o)" class="order-item">
+        <ion-item v-for="o in commandesUtilisateur" :key="o.id" lines="full" @click="voirDetails(o)" class="order-item">
           <ion-avatar slot="start">
             <img :src="o.articles[0]?.image" :alt="o.articles[0]?.nom" />
           </ion-avatar>
@@ -42,7 +42,7 @@ import {
 } from '@ionic/vue';
 
 const router = useRouter();
-const { commandes, chargerCommandes } = useCommandes();
+const { commandes: commandesUtilisateur, chargerCommandes } = useCommandes();
 
 onMounted(async () => {
   await chargerCommandes();
@@ -75,3 +75,9 @@ function formaterDate(dateStr: string): string {
   return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 </script>
+
+<style scoped>
+.mescommandes-page .orders-list { background: transparent; }
+.mescommandes-page .order-item { margin: 8px 12px; --border-radius: 12px; }
+.mescommandes-page .order-price { color: var(--primary-dark); font-weight: 700; }
+</style>

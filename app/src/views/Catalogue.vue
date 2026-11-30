@@ -81,3 +81,17 @@ const openSort = () => {
   else tri.value = 'prix-croissant';
 };
 </script>
+
+<style scoped>
+.catalog-page .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; }
+.catalog-page .filters { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px; }
+.catalog-page .filter-pill { flex: 0 0 auto; padding: 8px 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--text); }
+.catalog-page .filter-pill.active { border-color: var(--primary); background: var(--primary); color: var(--ion-color-primary-contrast); }
+.catalog-page .product-list { display: grid; gap: 10px; padding: 8px 16px; }
+.catalog-page .list-link { text-decoration: none; }
+.catalog-page .item-img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
+.catalog-page .item-info { flex: 1; padding: 0 10px; }
+.catalog-page .item-name { margin: 0 0 4px; color: var(--text); font-size: .95rem; }
+.catalog-page .item-cat { color: var(--text-light); font-size: .75rem; }
+.catalog-page .add-btn { --border-radius: 50%; }
+</style>

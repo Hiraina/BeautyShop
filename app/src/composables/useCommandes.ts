@@ -1,10 +1,16 @@
 import { ref, computed } from 'vue';
 import { Preferences } from '@capacitor/preferences';
+import { useAuth } from '@/composables/useAuth';
 import type { Commande } from '@/types';
 
 const CLE_COMMANDES = 'beautyshop_commandes';
 
 const commandes = ref<Commande[]>([]);
+const { donneesUtilisateur } = useAuth();
+
+const commandesUtilisateur = computed(() =>
+  commandes.value.filter(c => c.utilisateurId === donneesUtilisateur.value?.uid),
+);
 
 async function chargerCommandes(): Promise<void> {
   const { value } = await Preferences.get({ key: CLE_COMMANDES });
@@ -33,6 +39,7 @@ function obtenirCommande(id: string): Commande | undefined {
 export function useCommandes() {
   return {
     commandes,
+    commandesUtilisateur,
     chargerCommandes,
     ajouterCommande,
     obtenirCommande,

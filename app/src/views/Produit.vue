@@ -89,3 +89,19 @@ const addToCart = async () => {
   }
 };
 </script>
+
+<style scoped>
+.produit-page .gallery { display: flex; gap: 8px; padding: 16px; }
+.produit-page .main-img { position: relative; flex: 1; min-height: 280px; border-radius: 16px; background-position: center; background-size: cover; }
+.produit-page .pill.new { position: absolute; top: 10px; left: 10px; padding: 4px 8px; border-radius: 20px; background: var(--primary); color: var(--ion-color-primary-contrast); }
+.produit-page .rating-badge { position: absolute; bottom: 10px; left: 10px; padding: 5px 8px; border-radius: 10px; background: var(--surface); }
+.produit-page .thumbs { display: grid; gap: 8px; }
+.produit-page .thumb { width: 56px; height: 56px; border-radius: 8px; background-position: center; background-size: cover; }
+.produit-page .thumb.active { outline: 2px solid var(--primary); }
+.produit-page .details { padding: 0 16px 32px; }
+.produit-page .category, .produit-page .stock { color: var(--text-light); font-size: .82rem; }
+.produit-page .product-name { margin: 6px 0; font-size: 1.4rem; }
+.produit-page .description { color: var(--text-light); line-height: 1.5; }
+.produit-page .qty { display: flex; align-items: center; gap: 10px; }
+.produit-page .qty-val { min-width: 20px; text-align: center; }
+</style>

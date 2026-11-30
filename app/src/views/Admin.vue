@@ -68,3 +68,14 @@ const recent = computed(() => produits.value.slice(0, 5));
 const goProduits = () => {}
 const goCommandes = () => {}
 </script>
+
+<style scoped>
+.admin-page .admin-header { padding: 20px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.admin-page .admin-header h2, .admin-page .admin-header p { margin: 0 0 4px; }
+.admin-page .admin-header p, .admin-page .admin-card p { color: var(--text-light); }
+.admin-page .admin-grid { padding: 12px; }
+.admin-page .admin-card { height: 130px; }
+.admin-page .card-icon { font-size: 1.8rem; }
+.admin-page .section { margin: 12px 16px; }
+.admin-page .admin-img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
+</style>

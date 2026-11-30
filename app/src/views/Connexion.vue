@@ -80,7 +80,7 @@ const gererSoumission = async () => {
   try {
     const utilisateur = await verifierCompteLocal(email.value, motDePasse.value);
     if (!utilisateur) {
-      erreur.value = 'Compte introuvable ou mot de passe incorrect. Créez d’abord un compte sur cet appareil.';
+      erreur.value = 'Compte introuvable ou mot de passe incorrect. ';
       return;
     }
     await connecter(utilisateur, 'demo-token-local');

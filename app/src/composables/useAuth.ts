@@ -1,5 +1,11 @@
 import { ref, computed } from 'vue';
-import { sauvegarderSession, chargerSession, effacerSession, compteLocalExiste } from '@/services/stockage';
+import {
+  sauvegarderSession,
+  chargerSession,
+  effacerSession,
+  compteLocalExiste,
+  mettreAJourCompteLocal,
+} from '@/services/stockage';
 import type { Utilisateur } from '@/types';
 
 const utilisateur = ref<Utilisateur | null>(null);
@@ -31,11 +37,17 @@ async function connecter(u: Utilisateur, t: string): Promise<void> {
   jeton.value = t;
 }
 
-async function mettreAJourProfil(misesAJour: Partial<Utilisateur>): Promise<void> {
+async function mettreAJourProfil(misesAJour: {
+  prenom?: string;
+  nom?: string;
+  email?: string;
+  motDePasse?: string;
+  avatar?: string;
+}): Promise<void> {
   if (!utilisateur.value) {
     throw new Error('Utilisateur non connecté.');
   }
-  const nouveau: Utilisateur = { ...utilisateur.value, ...misesAJour };
+  const nouveau = await mettreAJourCompteLocal(utilisateur.value.email, misesAJour);
   utilisateur.value = nouveau;
   await sauvegarderSession(nouveau, jeton.value!);
 }

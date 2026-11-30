@@ -24,3 +24,11 @@ onMounted(() => {
   }, 1800);
 });
 </script>
+
+<style scoped>
+.splash-page { display: grid; min-height: 100vh; place-content: center; text-align: center; }
+.splash-page .logo-circle { display: grid; width: 72px; height: 72px; margin: auto auto 16px; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--primary); font-size: 1.5rem; }
+.splash-page .brand { margin: 0 0 6px; }
+.splash-page .tagline { color: var(--text-light); }
+.splash-page .spinner { --color: var(--primary); }
+</style>

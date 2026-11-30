@@ -71,6 +71,7 @@ export async function creerCompteLocal(
   nom: string,
   email: string,
   motDePasse: string,
+  avatar?: string,
 ): Promise<Utilisateur> {
   const comptes = await lireComptes();
   const emailNormalise = email.trim().toLowerCase();
@@ -85,6 +86,7 @@ export async function creerCompteLocal(
     uid: crypto.randomUUID(),
     email: email.trim(),
     nom: [prenom.trim(), nom.trim()].filter(Boolean).join(' '),
+    avatar: avatar || undefined,
   };
   comptes.push({
     utilisateur,
@@ -109,6 +111,51 @@ export async function verifierCompteLocal(email: string, motDePasse: string): Pr
 export async function compteLocalExiste(uid: string): Promise<boolean> {
   const comptes = await lireComptes();
   return comptes.some(compte => compte.utilisateur.uid === uid);
+}
+
+export async function mettreAJourCompteLocal(
+  emailActuel: string,
+  misesAJour: { prenom?: string; nom?: string; email?: string; motDePasse?: string; avatar?: string },
+): Promise<Utilisateur> {
+  const comptes = await lireComptes();
+  const index = comptes.findIndex(
+    c => c.utilisateur.email.toLowerCase() === emailActuel.trim().toLowerCase(),
+  );
+  if (index === -1) throw new Error('COMPTE_INTROUVABLE');
+
+  const compte = comptes[index];
+  const nouveauEmail = misesAJour.email ? misesAJour.email.trim() : compte.utilisateur.email;
+
+  if (misesAJour.email && nouveauEmail.toLowerCase() !== compte.utilisateur.email.toLowerCase()) {
+    const doublon = comptes.some(
+      c => c.utilisateur.email.toLowerCase() === nouveauEmail.toLowerCase(),
+    );
+    if (doublon) throw new Error('EMAIL_DEJA_UTILISE');
+  }
+
+  const nouveauPrenom = misesAJour.prenom ?? '';
+  const nouveauNom = misesAJour.nom ?? compte.utilisateur.nom;
+  const nouveauNomComplet = [nouveauPrenom.trim(), nouveauNom.trim()].filter(Boolean).join(' ') || compte.utilisateur.nom;
+
+  const nouveauUtilisateur: Utilisateur = {
+    uid: compte.utilisateur.uid,
+    email: nouveauEmail,
+    nom: nouveauNomComplet,
+    avatar: misesAJour.avatar ?? compte.utilisateur.avatar,
+  };
+
+  if (misesAJour.motDePasse) {
+    const sel = Array.from(crypto.getRandomValues(new Uint8Array(16)), octet =>
+      octet.toString(16).padStart(2, '0'),
+    ).join('');
+    compte.empreinteMotDePasse = await calculerEmpreinte(misesAJour.motDePasse, sel);
+    compte.sel = sel;
+  }
+
+  compte.utilisateur = nouveauUtilisateur;
+  comptes[index] = compte;
+  await ecrire(CLE_COMPTES, comptes);
+  return nouveauUtilisateur;
 }
 
 export async function sauvegarderSession(utilisateur: Utilisateur, jeton: string): Promise<void> {
