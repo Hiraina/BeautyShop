@@ -52,7 +52,7 @@
 import { ref } from 'vue';
 import { useAuth } from '@/composables/useAuth';
 import { useRouter } from 'vue-router';
-import { creerCompteLocal } from '@/services/stockage';
+import { inscrire } from '@/services/authFirebase';
 import {
   IonPage,
   IonHeader,
@@ -103,15 +103,19 @@ const gererSoumission = async () => {
 
   chargement.value = true;
   try {
-    await new Promise(r => setTimeout(r, 900));
-    const utilisateur = await creerCompteLocal(
-      nom.value.trim(), '', email.value.trim(), motDePasse.value,
+    const utilisateur = await inscrire(
+      email.value, motDePasse.value, nom.value.trim(),
       avatarPreview.value === DEFAULT_AVATAR ? undefined : avatarPreview.value,
     );
-    await connecter(utilisateur, 'demo-token');
+    connecter(utilisateur);
     await router.push('/accueil');
-  } catch {
-    erreur.value = 'Impossible de créer le compte ou d’enregistrer la session.';
+  } catch (cause) {
+    const code = (cause as { code?: string }).code;
+    erreur.value = code === 'auth/email-already-in-use'
+      ? 'Un compte existe déjà avec cette adresse e-mail.'
+      : code === 'auth/weak-password'
+        ? 'Le mot de passe doit contenir au moins 6 caractères.'
+        : 'Impossible de créer le compte. Vérifiez votre connexion et réessayez.';
   } finally {
     chargement.value = false;
   }

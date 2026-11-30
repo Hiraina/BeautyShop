@@ -95,9 +95,6 @@
           <ion-label>Déconnexion</ion-label>
         </ion-item>
       </ion-list>
-      <div class="app-info">
-        <p>BeautyShop · Maquette nude</p>
-      </div>
     </ion-content>
   </ion-page>
 </template>
@@ -229,8 +226,8 @@ const toggleNotifications = () => {
   notifications.value = !notifications.value;
 };
 
-const deconnecter = () => {
-  deconnecterAuth();
+const deconnecter = async () => {
+  await deconnecterAuth();
   router.push('/connexion');
 };
 </script>

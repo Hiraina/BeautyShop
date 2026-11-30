@@ -1,41 +1,25 @@
 import { ref, computed } from 'vue';
-import {
-  sauvegarderSession,
-  chargerSession,
-  effacerSession,
-  compteLocalExiste,
-  mettreAJourCompteLocal,
-} from '@/services/stockage';
+import { attendreUtilisateurFirebase, deconnecterFirebase, modifierProfilFirebase } from '@/services/authFirebase';
 import type { Utilisateur } from '@/types';
 
 const utilisateur = ref<Utilisateur | null>(null);
-const jeton = ref<string | null>(null);
 const chargement = ref(false);
 const erreur = ref('');
+let initialisation: Promise<void> | null = null;
 
-const estAuthentifie = computed(() => !!utilisateur.value);
+const estAuthentifie = computed(() => utilisateur.value !== null);
 const donneesUtilisateur = computed(() => utilisateur.value);
 
 async function initialiserAuth(): Promise<void> {
+  if (initialisation) return initialisation;
   chargement.value = true;
-  try {
-    const session = await chargerSession();
-    const sessionValide = session.jeton === 'demo-token-local'
-      && session.utilisateur !== null
-      && await compteLocalExiste(session.utilisateur.uid);
-    utilisateur.value = sessionValide ? session.utilisateur : null;
-    jeton.value = sessionValide ? session.jeton : null;
-    if (!sessionValide && (session.utilisateur !== null || session.jeton !== null)) await effacerSession();
-  } finally {
-    chargement.value = false;
-  }
+  initialisation = attendreUtilisateurFirebase()
+    .then(resultat => { utilisateur.value = resultat; })
+    .finally(() => { chargement.value = false; });
+  try { await initialisation; } catch (cause) { initialisation = null; throw cause; }
 }
 
-async function connecter(u: Utilisateur, t: string): Promise<void> {
-  await sauvegarderSession(u, t);
-  utilisateur.value = u;
-  jeton.value = t;
-}
+function connecter(u: Utilisateur): void { utilisateur.value = u; }
 
 async function mettreAJourProfil(misesAJour: {
   prenom?: string;
@@ -44,41 +28,30 @@ async function mettreAJourProfil(misesAJour: {
   motDePasse?: string;
   avatar?: string;
 }): Promise<void> {
-  if (!utilisateur.value) {
-    throw new Error('Utilisateur non connecté.');
-  }
-  const nouveau = await mettreAJourCompteLocal(utilisateur.value.email, misesAJour);
-  utilisateur.value = nouveau;
-  await sauvegarderSession(nouveau, jeton.value!);
+  if (!utilisateur.value) throw new Error('Utilisateur non connecté.');
+  const nomComplet = misesAJour.prenom !== undefined
+    ? [misesAJour.prenom, misesAJour.nom ?? ''].filter(Boolean).join(' ').trim()
+    : misesAJour.nom;
+  utilisateur.value = await modifierProfilFirebase(utilisateur.value, {
+    nom: nomComplet,
+    email: misesAJour.email,
+    motDePasse: misesAJour.motDePasse,
+    avatar: misesAJour.avatar,
+  });
 }
 
-function deconnecter(): void {
+async function deconnecter(): Promise<void> {
+  await deconnecterFirebase();
   utilisateur.value = null;
-  jeton.value = null;
-  effacerSession();
+  initialisation = null;
 }
 
-function definirErreur(msg: string): void {
-  erreur.value = msg;
-}
-
-function effacerErreur(): void {
-  erreur.value = '';
-}
+function definirErreur(msg: string): void { erreur.value = msg; }
+function effacerErreur(): void { erreur.value = ''; }
 
 export function useAuth() {
   return {
-    utilisateur,
-    donneesUtilisateur,
-    jeton,
-    estAuthentifie,
-    chargement,
-    erreur,
-    initialiserAuth,
-    connecter,
-    mettreAJourProfil,
-    deconnecter,
-    definirErreur,
-    effacerErreur,
+    utilisateur, donneesUtilisateur, estAuthentifie, chargement, erreur,
+    initialiserAuth, connecter, mettreAJourProfil, deconnecter, definirErreur, effacerErreur,
   };
 }
