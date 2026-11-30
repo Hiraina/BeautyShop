@@ -59,7 +59,6 @@ const total = computed(() => articles.value.reduce((s, a) => s + a.prix * a.quan
 export function usePanier() {
   return {
     items: articles,
-    articles,
     add: ajouter,
     remove: retirer,
     setQuantity: definirQuantite,
@@ -67,6 +66,5 @@ export function usePanier() {
     chargerPanier,
     count: nombreArticles,
     total,
-    nombreArticles,
   };
 }

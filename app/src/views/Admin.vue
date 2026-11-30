@@ -16,7 +16,7 @@
       <ion-grid class="admin-grid">
         <ion-row>
           <ion-col size="6">
-            <ion-card class="admin-card" @click="goProduits">
+            <ion-card class="admin-card">
               <ion-card-content>
                 <div class="card-icon">📦</div>
                 <h3>Produits</h3>
@@ -25,7 +25,7 @@
             </ion-card>
           </ion-col>
           <ion-col size="6">
-            <ion-card class="admin-card" @click="goCommandes">
+            <ion-card class="admin-card">
               <ion-card-content>
                 <div class="card-icon">🧾</div>
                 <h3>Commandes</h3>
@@ -65,8 +65,6 @@ const productsCount = produits.value.length;
 const commandesCount = 12;
 const recent = computed(() => produits.value.slice(0, 5));
 
-const goProduits = () => {}
-const goCommandes = () => {}
 </script>
 
 <style scoped>

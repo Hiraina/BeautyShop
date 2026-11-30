@@ -20,8 +20,8 @@ export interface Produit {
   categorie: 'soin' | 'maquillage' | 'parfum' | 'cheveux' | 'corps';
   image: string;
   images?: string[];
-  note: number;
-  avis: number;
+  note?: number;
+  avis?: number;
   enStock: boolean;
   nouveau?: boolean;
   nude?: boolean;

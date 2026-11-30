@@ -2,7 +2,10 @@
   <ion-page>
     <ion-header translucent>
       <ion-toolbar>
-        <ion-title>BeautyShop</ion-title>
+        <ion-title>
+          <img src="/coton.png" class="logo-marque logo-accueil" alt="Logo BeautyShop" />
+          BeautyShop
+        </ion-title>
         <ion-buttons slot="end">
           <ion-button fill="clear" :router-link="{ name: 'panier' }" class="cart-btn">
             <ion-icon :icon="cartOutline" slot="icon-only"></ion-icon>
@@ -96,7 +99,7 @@ const DEFAULT_AVATAR = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/20
 
 const router = useRouter();
 const { donneesUtilisateur } = useAuth();
-const { produits, categories, recherche, categorieSelectionnee, produitsFiltres } = useProduits();
+const { produits, categories, recherche, categorieSelectionnee } = useProduits();
 const { count: cartCount } = usePanier();
 
 const avatarUrl = computed(() => donneesUtilisateur.value?.avatar || DEFAULT_AVATAR);

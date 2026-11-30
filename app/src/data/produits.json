@@ -1,0 +1,15 @@
+[
+  { "id": "p1", "nom": "Coffret de soins visage", "description": "Une sélection de soins visage présentée dans un coffret.", "prix": 32, "categorie": "soin", "image": "/images/produits/visage/coffret-soin-visage.jpg", "nude": true, "enStock": true },
+  { "id": "p2", "nom": "Sérum éclat", "description": "Sérum visage présenté avec son flacon et son étui.", "prix": 29, "categorie": "soin", "image": "/images/produits/visage/serum-eclat.jpg", "nude": true, "enStock": true },
+  { "id": "p3", "nom": "Rouge à lèvres nude", "description": "Rouge à lèvres rose nude en tube.", "prix": 18, "categorie": "maquillage", "image": "/images/produits/maquillage/rouge-a-levres.jpg", "nude": true, "enStock": true },
+  { "id": "p4", "nom": "Palette de maquillage nude", "description": "Palette de fards dans des tons neutres et rosés.", "prix": 34, "categorie": "maquillage", "image": "/images/produits/maquillage/palette-nude.jpg", "nude": true, "enStock": true },
+  { "id": "p5", "nom": "Huile capillaire", "description": "Soin capillaire en flacon à pompe.", "prix": 26, "categorie": "cheveux", "image": "/images/produits/cheveux/huile-capillaire.jpg", "nude": true, "enStock": true },
+  { "id": "p6", "nom": "Gel douche", "description": "Gel douche présenté dans un flacon à pompe.", "prix": 12, "categorie": "corps", "image": "/images/produits/corps/gel-douche.jpg", "nude": false, "enStock": true },
+  { "id": "p7", "nom": "Eau de parfum Nude", "description": "Eau de parfum dans un flacon transparent aux tons nude.", "prix": 58, "categorie": "parfum", "image": "/images/produits/parfums/parfum-nude.jpg", "nude": true, "enStock": true },
+  { "id": "p8", "nom": "Masque visage", "description": "Masque de soin visage en sachet individuel.", "prix": 8, "categorie": "soin", "image": "/images/produits/visage/masque-visage.jpg", "nude": true, "enStock": true },
+  { "id": "p9", "nom": "Poudre libre", "description": "Poudre libre présentée dans un boîtier avec houppette.", "prix": 22, "categorie": "maquillage", "image": "/images/produits/maquillage/poudre-libre.jpg", "nude": true, "enStock": true },
+  { "id": "p10", "nom": "Lait pour le corps", "description": "Lait pour le corps en flacon à pompe.", "prix": 19, "categorie": "corps", "image": "/images/produits/corps/lait-corps.jpg", "nude": true, "enStock": true },
+  { "id": "p11", "nom": "Shampoing", "description": "Shampoing présenté dans un flacon rose.", "prix": 14, "categorie": "cheveux", "image": "/images/produits/cheveux/shampoing.jpg", "nude": false, "enStock": true },
+  { "id": "p12", "nom": "Eau de parfum rose", "description": "Parfum présenté dans un flacon rose.", "prix": 62, "categorie": "parfum", "image": "/images/produits/parfums/parfum-flacon-rose.jpg", "nude": false, "enStock": true },
+  { "id": "p13", "nom": "Crème visage", "description": "Crème visage présentée dans un pot.", "prix": 24, "categorie": "soin", "image": "/images/produits/visage/creme-visage.jpg", "nude": true, "enStock": true }
+]

@@ -10,6 +10,7 @@
     </ion-header>
     <ion-content fullscreen class="commande-page">
       <form @submit.prevent="placeOrder" class="order-form" v-if="!success && panierEstVide === false">
+        <p v-if="erreurCommande" class="erreur-champ">{{ erreurCommande }}</p>
         <div class="section">
           <span class="section-title">Récapitulatif</span>
           <div class="order-items">
@@ -91,6 +92,7 @@ const panierEstVide = computed(() => items.value.length === 0);
 
 const loading = ref(false);
 const success = ref(false);
+const erreurCommande = ref('');
 const adresse = ref('');
 const card = ref('');
 const exp = ref('');
@@ -99,9 +101,16 @@ const cvc = ref('');
 const erreurs = ref({ adresse: '' });
 
 const placeOrder = async () => {
+  erreurCommande.value = '';
   erreurs.value = { adresse: '' };
   if (!adresse.value.trim()) {
     erreurs.value.adresse = 'L’adresse de livraison est obligatoire.';
+    return;
+  }
+
+  const utilisateurId = donneesUtilisateur.value?.uid;
+  if (!utilisateurId) {
+    erreurCommande.value = 'Connectez-vous pour enregistrer votre commande.';
     return;
   }
 
@@ -111,7 +120,7 @@ const placeOrder = async () => {
 
     const commande: Commande = {
       id: crypto.randomUUID(),
-      utilisateurId: donneesUtilisateur.value?.uid ?? 'inconnu',
+      utilisateurId,
       articles: items.value.map((a: ArticlePanier) => ({ ...a })),
       total: total.value,
       statut: 'en_attente',
@@ -119,11 +128,11 @@ const placeOrder = async () => {
       adresse: adresse.value.trim(),
     };
 
-    ajouterCommande(commande);
+    await ajouterCommande(commande);
     await clear();
     success.value = true;
   } catch {
-    // ignore
+    erreurCommande.value = 'La commande n’a pas pu être enregistrée. Réessayez.';
   } finally {
     loading.value = false;
   }

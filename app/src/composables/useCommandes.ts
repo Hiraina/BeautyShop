@@ -14,12 +14,22 @@ const commandesUtilisateur = computed(() =>
 
 async function chargerCommandes(): Promise<void> {
   const { value } = await Preferences.get({ key: CLE_COMMANDES });
-  if (value) {
-    try {
-      commandes.value = JSON.parse(value);
-    } catch {
-      commandes.value = [];
-    }
+  if (!value) {
+    commandes.value = [];
+    return;
+  }
+  try {
+    const donnees: unknown = JSON.parse(value);
+    commandes.value = Array.isArray(donnees)
+      ? donnees.filter((commande): commande is Commande =>
+          commande !== null
+          && typeof commande === 'object'
+          && typeof commande.id === 'string'
+          && typeof commande.utilisateurId === 'string',
+        )
+      : [];
+  } catch {
+    commandes.value = [];
   }
 }
 
@@ -27,13 +37,16 @@ async function sauvegarderCommandes(): Promise<void> {
   await Preferences.set({ key: CLE_COMMANDES, value: JSON.stringify(commandes.value) });
 }
 
-function ajouterCommande(commande: Commande): void {
+async function ajouterCommande(commande: Commande): Promise<void> {
+  if (!donneesUtilisateur.value || commande.utilisateurId !== donneesUtilisateur.value.uid) {
+    throw new Error('La commande doit être liée à l’utilisateur connecté.');
+  }
   commandes.value.unshift(commande);
-  sauvegarderCommandes();
+  await sauvegarderCommandes();
 }
 
 function obtenirCommande(id: string): Commande | undefined {
-  return commandes.value.find(c => c.id === id);
+  return commandesUtilisateur.value.find(c => c.id === id);
 }
 
 export function useCommandes() {

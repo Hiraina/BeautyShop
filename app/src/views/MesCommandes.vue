@@ -42,13 +42,13 @@ import {
 } from '@ionic/vue';
 
 const router = useRouter();
-const { commandes: commandesUtilisateur, chargerCommandes } = useCommandes();
+const { commandesUtilisateur, chargerCommandes } = useCommandes();
 
 onMounted(async () => {
   await chargerCommandes();
 });
 
-function voirDetails(commande: any) {
+function voirDetails(commande: { id: string }) {
   router.push(`/mes-commandes/${commande.id}`);
 }
 

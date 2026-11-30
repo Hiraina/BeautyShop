@@ -27,9 +27,9 @@
             </div>
           </div>
           <div class="item-controls">
-            <ion-button fill="clear" size="small" @click="changeQty(item.id, item.quantite - 1)">−</ion-button>
+            <ion-button fill="clear" size="small" @click="setQuantity(item.id, item.quantite - 1)">−</ion-button>
             <span class="item-qty-display">{{ item.quantite }}</span>
-            <ion-button fill="clear" size="small" @click="changeQty(item.id, item.quantite + 1)">+</ion-button>
+            <ion-button fill="clear" size="small" @click="setQuantity(item.id, item.quantite + 1)">+</ion-button>
             <ion-button fill="clear" color="danger" @click="remove(item.id)" class="remove-btn">Supprimer</ion-button>
           </div>
         </ion-item>
@@ -55,7 +55,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { usePanier } from '@/composables/usePanier';
 import { useRouter } from 'vue-router';
 import {
@@ -63,12 +62,8 @@ import {
   IonItem, IonButton,
 } from '@ionic/vue';
 
-const { items: articles, total, setQuantity: changeQtyFn, remove, count: cartCount } = usePanier();
+const { items: articles, total, setQuantity, remove } = usePanier();
 const router = useRouter();
-
-const changeQty = (id: string, qty: number) => {
-  changeQtyFn(id, qty);
-};
 
 const checkout = () => {
   router.push('/commande');

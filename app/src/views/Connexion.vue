@@ -11,7 +11,7 @@
     <ion-content fullscreen class="auth-page">
       <form @submit.prevent="gererSoumission" class="formulaire-auth">
         <div class="marque">
-          <div class="logo-marque">B</div>
+          <img src="/coton.png" class="logo-marque" alt="Logo BeautyShop" />
           <h1>Connexion</h1>
           <p>Bon retour parmi nous</p>
         </div>
@@ -29,9 +29,6 @@
             </ion-button>
           </ion-item>
           <p v-if="soumis && erreurs.motDePasse" class="message-erreur">{{ erreurs.motDePasse }}</p>
-        </div>
-        <div class="mdp-oublie">
-          <a href="#" class="lien-mdp-oublie">Mot de passe oublié ?</a>
         </div>
         <ion-button expand="block" type="submit" :disabled="chargement">Se connecter</ion-button>
         <p class="separateur"><span>ou</span></p>
@@ -85,7 +82,7 @@ const gererSoumission = async () => {
     }
     await connecter(utilisateur, 'demo-token-local');
     await router.push('/accueil');
-  } catch (e) {
+  } catch {
     erreur.value = 'Impossible de vérifier le compte sur cet appareil.';
   } finally {
     chargement.value = false;

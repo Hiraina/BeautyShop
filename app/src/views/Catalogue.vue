@@ -17,11 +17,11 @@
     <ion-content fullscreen class="catalog-page">
       <ion-searchbar @ion-input="onSearch" placeholder="Rechercher un produit..." :debounce="300"></ion-searchbar>
       <div class="toolbar">
-        <ion-button fill="outline" size="small" :color="selectedCat ? 'primary' : undefined" @click="selectedCat = undefined">Toutes catégories</ion-button>
+        <ion-button fill="outline" size="small" :color="categorieSelectionnee ? 'primary' : undefined" @click="categorieSelectionnee = undefined">Toutes catégories</ion-button>
         <ion-button fill="outline" size="small" @click="openSort">Trier par prix</ion-button>
       </div>
       <div class="filters">
-        <button v-for="c in categories" :key="c.cle" @click="selectedCat = c.cle" :class="['filter-pill', { active: selectedCat === c.cle }]" class="filter-pill">
+        <button v-for="c in categories" :key="c.cle" @click="categorieSelectionnee = c.cle" :class="['filter-pill', { active: categorieSelectionnee === c.cle }]" class="filter-pill">
           {{ c.label }}
         </button>
       </div>
@@ -51,7 +51,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
 import { useProduits } from '@/composables/useProduits';
 import { usePanier } from '@/composables/usePanier';
 import {
@@ -63,8 +62,6 @@ import type { Produit } from '@/types';
 
 const { produitsFiltres, categories, recherche, categorieSelectionnee, tri } = useProduits();
 const { add: addToCartFn, count: cartCount } = usePanier();
-
-const selectedCat = ref<string | undefined>(undefined);
 
 const onSearch = (e: CustomEvent<{ value?: string | null }>) => {
   recherche.value = e.detail.value ?? '';

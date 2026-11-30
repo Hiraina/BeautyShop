@@ -10,7 +10,7 @@
     </ion-header>
     <ion-content fullscreen class="commandedetail-page">
       <div v-if="!commande" class="loading">
-        <ion-spinner name="crescent"></ion-spinner>
+        <p>Commande introuvable.</p>
       </div>
       <div v-else-if="commande" class="detail">
         <div class="order-header">
@@ -48,12 +48,12 @@ import { useCommandes } from '@/composables/useCommandes';
 import { onMounted } from 'vue';
 import {
   IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent,
-  IonSpinner, IonBadge, IonIcon, IonLabel, IonList, IonItem,
+  IonBadge, IonIcon, IonLabel, IonList, IonItem,
 } from '@ionic/vue';
 import { locationOutline } from 'ionicons/icons';
 
 const route = useRoute();
-const { commandes, chargerCommandes, obtenirCommande } = useCommandes();
+const { chargerCommandes, obtenirCommande } = useCommandes();
 
 const commande = computed(() => obtenirCommande(route.params.id as string));
 

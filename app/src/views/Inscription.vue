@@ -11,7 +11,7 @@
     <ion-content fullscreen class="auth-page">
       <form @submit.prevent="gererSoumission" class="formulaire-auth">
         <div class="marque">
-          <div class="logo-marque">B</div>
+          <img src="/coton.png" class="logo-marque" alt="Logo BeautyShop" />
           <h1>Créer un compte</h1>
           <p>Rejoignez BeautyShop</p>
         </div>
@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { useAuth } from '@/composables/useAuth';
 import { useRouter } from 'vue-router';
 import { creerCompteLocal } from '@/services/stockage';
@@ -79,14 +79,12 @@ const motDePasse = ref('');
 const conditions = ref(false);
 const chargement = ref(false);
 const erreur = ref('');
-const avatarFile = ref<File | null>(null);
 const avatarPreview = ref<string>(DEFAULT_AVATAR);
 
 const choisirAvatar = (e: Event) => {
   const input = e.target as HTMLInputElement;
   if (!input.files || input.files.length === 0) return;
   const file = input.files[0];
-  avatarFile.value = file;
   const reader = new FileReader();
   reader.onload = () => { avatarPreview.value = reader.result as string; };
   reader.readAsDataURL(file);
@@ -106,12 +104,13 @@ const gererSoumission = async () => {
   chargement.value = true;
   try {
     await new Promise(r => setTimeout(r, 900));
-    let avatarData: string | undefined;
-    if (avatarFile.value) avatarData = avatarPreview.value;
-    const utilisateur = await creerCompteLocal(nom.value.trim(), '', email.value.trim(), motDePasse.value, avatarData);
+    const utilisateur = await creerCompteLocal(
+      nom.value.trim(), '', email.value.trim(), motDePasse.value,
+      avatarPreview.value === DEFAULT_AVATAR ? undefined : avatarPreview.value,
+    );
     await connecter(utilisateur, 'demo-token');
     await router.push('/accueil');
-  } catch (e) {
+  } catch {
     erreur.value = 'Impossible de créer le compte ou d’enregistrer la session.';
   } finally {
     chargement.value = false;
