@@ -1,0 +1,5 @@
+ 1972  npx cap init
+ 1974  npx cap add android
+ 1975  npx cap open android
+ 1977  CAPACITOR_ANDROID_STUDIO_PATH=/snap/android-studio/252/bin/studio.sh npx cap open android
+
