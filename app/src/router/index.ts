@@ -15,6 +15,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/mes-commandes', name: 'mes-commandes', component: () => import('@/views/MesCommandes.vue') },
   { path: '/mes-commandes/:id', name: 'mes-commandes-detail', component: () => import('@/views/CommandeDetail.vue') },
   { path: '/profil', name: 'profil', component: () => import('@/views/Profil.vue') },
+  { path: '/notifications', name: 'notifications', component: () => import('@/views/Notifications.vue') },
   { path: '/admin', name: 'admin', component: () => import('@/views/Admin.vue') },
 ];
 

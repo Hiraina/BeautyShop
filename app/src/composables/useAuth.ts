@@ -1,5 +1,5 @@
 import { ref, computed } from 'vue';
-import { attendreUtilisateurFirebase, deconnecterFirebase, modifierProfilFirebase } from '@/services/authFirebase';
+import { attendreUtilisateurFirebase, deconnecterFirebase, modifierProfilFirebase, televerserAvatar } from '@/services/authFirebase';
 import type { Utilisateur } from '@/types';
 
 const utilisateur = ref<Utilisateur | null>(null);
@@ -27,16 +27,21 @@ async function mettreAJourProfil(misesAJour: {
   email?: string;
   motDePasse?: string;
   avatar?: string;
+  fichierAvatar?: File;
 }): Promise<void> {
   if (!utilisateur.value) throw new Error('Utilisateur non connecté.');
   const nomComplet = misesAJour.prenom !== undefined
     ? [misesAJour.prenom, misesAJour.nom ?? ''].filter(Boolean).join(' ').trim()
     : misesAJour.nom;
+  let avatar = misesAJour.avatar;
+  if (misesAJour.fichierAvatar) {
+    avatar = await televerserAvatar(utilisateur.value.uid, misesAJour.fichierAvatar);
+  }
   utilisateur.value = await modifierProfilFirebase(utilisateur.value, {
     nom: nomComplet,
     email: misesAJour.email,
     motDePasse: misesAJour.motDePasse,
-    avatar: misesAJour.avatar,
+    avatar,
   });
 }
 

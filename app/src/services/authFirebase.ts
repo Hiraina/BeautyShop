@@ -63,10 +63,13 @@ export async function modifierProfilFirebase(
   if (!user || user.uid !== utilisateur.uid) throw new Error('Utilisateur non connecté.');
   if (changements.email && changements.email !== user.email) await updateEmail(user, changements.email.trim());
   if (changements.motDePasse) await updatePassword(user, changements.motDePasse);
-  if (changements.nom || changements.avatar) {
+  // On ne met à jour displayName/photoURL que pour une vraie URL distante.
+  // L'avatar local (data URL) est stocké uniquement dans Firestore ci-dessous.
+  const avatarEstUrlDistante = changements.avatar?.startsWith('http');
+  if (changements.nom || avatarEstUrlDistante) {
     await updateProfile(user, {
       displayName: changements.nom?.trim() ?? user.displayName,
-      photoURL: changements.avatar ?? user.photoURL,
+      photoURL: avatarEstUrlDistante ? changements.avatar : user.photoURL,
     });
   }
   const profil: Partial<Utilisateur> = {};
@@ -79,4 +82,37 @@ export async function modifierProfilFirebase(
 
 export async function deconnecterFirebase(): Promise<void> {
   await signOut(auth);
+}
+
+const lireFichierEnDataURL = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const lecteur = new FileReader();
+    lecteur.onload = () => resolve(lecteur.result as string);
+    lecteur.onerror = reject;
+    lecteur.readAsDataURL(file);
+  });
+
+async function compresserImage(file: File, tailleMax = 600, qualite = 0.82): Promise<string> {
+  const dataURL = await lireFichierEnDataURL(file);
+  const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = dataURL;
+  });
+  const ratio = Math.min(1, tailleMax / Math.max(image.width, image.height));
+  const largeur = Math.round(image.width * ratio);
+  const hauteur = Math.round(image.height * ratio);
+  const canvas = document.createElement('canvas');
+  canvas.width = largeur;
+  canvas.height = hauteur;
+  const contexte = canvas.getContext('2d');
+  if (!contexte) return dataURL;
+  contexte.drawImage(image, 0, 0, largeur, hauteur);
+  return canvas.toDataURL('image/jpeg', qualite);
+}
+
+export async function televerserAvatar(_uid: string, fichier: File): Promise<string> {
+  // L'avatar est conservé en local (base64 compressé), aucun stockage distant payant.
+  return compresserImage(fichier, 400, 0.8);
 }
