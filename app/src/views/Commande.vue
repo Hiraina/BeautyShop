@@ -78,6 +78,7 @@ import { ref, computed } from 'vue';
 import { usePanier } from '@/composables/usePanier';
 import { useCommandes } from '@/composables/useCommandes';
 import { useAuth } from '@/composables/useAuth';
+import { useNotifications } from '@/composables/useNotifications';
 import type { Commande, ArticlePanier } from '@/types';
 import {
   IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent,
@@ -87,6 +88,7 @@ import {
 const { items, total, clear } = usePanier();
 const { ajouterCommande } = useCommandes();
 const { donneesUtilisateur } = useAuth();
+const { planifierNotification } = useNotifications();
 
 const panierEstVide = computed(() => items.value.length === 0);
 
@@ -130,6 +132,11 @@ const placeOrder = async () => {
 
     await ajouterCommande(commande);
     await clear();
+    await planifierNotification({
+      titre: 'Commande confirmée',
+      corps: `Votre commande de ${commande.total.toFixed(2)} € a bien été enregistrée.`,
+      delaiSecondes: 1,
+    });
     success.value = true;
   } catch {
     erreurCommande.value = 'La commande n’a pas pu être enregistrée. Réessayez.';
